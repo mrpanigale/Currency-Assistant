@@ -1,0 +1,31 @@
+flowchart TB
+    User["کاربر"] --> API["FastAPI<br/>دریافت و اعتبارسنجی درخواست"]
+    API --> Router["مسیریاب درخواست<br/>انتخاب مسیر"]
+
+    subgraph Answers["مسیرهای پاسخ"]
+        Router -->|"پرسش دانشی"| RAG["RAG<br/>بازیابی و پاسخ مستند"]
+        Router -->|"نرخ / محاسبه / دیوار"| Host["MCP Host<br/>اعتبارسنجی و اجرای ابزار"]
+        Router -->|"ابهام / خارج از محدوده"| Clarify["درخواست توضیح یا اعلام محدودیت"]
+        API -->|"درخواست و تأیید صریح"| Host
+        Host --> Quote["ابزار نرخ مجاز"]
+        Host --> Calculate["محاسبهٔ قطعی"]
+        Host --> Divar["Divar MCP<br/>جست‌وجوی فقط‌خواندنی"]
+        Host --> Gmail["Gmail MCP<br/>فقط ساخت پیش‌نویس"]
+        Cache["کش و سیاست تازگی"] -. "نتایج مجاز و معتبر" .- RAG
+        Cache -. "نتایج مجاز و معتبر" .- Host
+    end
+
+    subgraph Knowledge["آماده‌سازی دانش"]
+        Registry["ثبت منابع و مجوزها"] --> Sources["منابع مجاز<br/>Estjt / TGJU"]
+        Sources --> Ingestion["دریافت و پردازش اسناد<br/>OCR در صورت نیاز"]
+        Ingestion --> Chunks["قطعه‌بندی و فرادادهٔ قابل‌ردیابی"]
+        Chunks --> Qdrant["Qdrant<br/>پایگاه دانش برداری"]
+    end
+
+    Qdrant -->|"شواهد و شناسهٔ منبع/قطعه"| RAG
+    Quote -->|"دسترسی مجاز یا نمونهٔ تأییدشده"| RateSource["منبع نرخ"]
+    Divar -->|"قیمت پیشنهادی فروشنده"| Listings["آگهی‌های دیوار"]
+    RAG --> Response["پاسخ با شواهد و محدودیت‌ها"]
+    Host --> Response
+    Clarify --> Response
+    Response --> API

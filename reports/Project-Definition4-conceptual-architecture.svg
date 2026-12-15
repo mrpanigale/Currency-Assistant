@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1100" viewBox="0 0 1500 1100" role="img" aria-labelledby="title desc">
+  <title id="title">معماری مفهومی دستیار فارسی طلا و ارز</title>
+  <desc id="desc">نمودار مسیر درخواست، ابزارها و آماده‌سازی دانش با منابع مجاز</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#52657a"/></marker>
+    <style>
+      .background{fill:#f5f8fc}.panel{fill:#fff;stroke:#d6e0eb;stroke-width:2}.box{fill:#edf4ff;stroke:#6d97ce;stroke-width:2}.green{fill:#eaf8f1;stroke:#69a886}.amber{fill:#fff6e5;stroke:#c59a4a}.purple{fill:#f4edff;stroke:#a08ac7}.line{fill:none;stroke:#52657a;stroke-width:2.2;marker-end:url(#arrow)}.dash{fill:none;stroke:#8a96a6;stroke-width:2;stroke-dasharray:6 5}.label{font: 20px sans-serif;fill:#1c3048;text-anchor:middle;direction:rtl;unicode-bidi:plaintext}.small{font: 16px sans-serif;fill:#455b71;text-anchor:middle;direction:rtl;unicode-bidi:plaintext}.heading{font: bold 23px sans-serif;fill:#203d61;text-anchor:middle;direction:rtl;unicode-bidi:plaintext}.title{font: bold 30px sans-serif;fill:#182f4a;text-anchor:middle;direction:rtl;unicode-bidi:plaintext}
+    </style>
+  </defs>
+  <rect class="background" width="1500" height="1100"/>
+  <text class="title" x="750" y="50">معماری مفهومی دستیار فارسی طلا و ارز</text>
+  <rect class="panel" x="35" y="75" width="1430" height="175" rx="16"/>
+  <text class="heading" x="750" y="110">دریافت و هدایت درخواست</text>
+  <rect class="box" x="1090" y="140" width="230" height="70" rx="12"/><text class="label" x="1205" y="183">کاربر</text>
+  <rect class="box" x="635" y="140" width="260" height="70" rx="12"/><text class="label" x="765" y="169">FastAPI</text><text class="small" x="765" y="194">دریافت و اعتبارسنجی</text>
+  <rect class="box" x="190" y="140" width="250" height="70" rx="12"/><text class="label" x="315" y="169">مسیریاب درخواست</text><text class="small" x="315" y="194">انتخاب مسیر</text>
+  <path class="line" d="M1090 175H900"/><path class="line" d="M635 175H445"/>
+  <rect class="panel" x="35" y="280" width="1430" height="440" rx="16"/>
+  <text class="heading" x="750" y="315">مسیرهای پاسخ</text>
+  <rect class="box purple" x="80" y="360" width="250" height="80" rx="12"/><text class="label" x="205" y="393">درخواست توضیح</text><text class="small" x="205" y="418">یا اعلام محدودیت</text>
+  <rect class="box green" x="385" y="360" width="260" height="80" rx="12"/><text class="label" x="515" y="393">RAG</text><text class="small" x="515" y="418">بازیابی و پاسخ مستند</text>
+  <rect class="box amber" x="775" y="360" width="320" height="80" rx="12"/><text class="label" x="935" y="393">MCP Host</text><text class="small" x="935" y="418">اعتبارسنجی و اجرای ابزار</text>
+  <rect class="box purple" x="1160" y="360" width="245" height="80" rx="12"/><text class="label" x="1282" y="393">کش</text><text class="small" x="1282" y="418">سیاست اعتبار و تازگی</text>
+  <path class="line" d="M315 210V335H205V355"/><path class="line" d="M315 210V335H515V355"/><path class="line" d="M315 210V335H935V355"/>
+  <path class="line" d="M765 210V255H935V355"/><text class="small" x="1055" y="254">Gmail: درخواست و تأیید صریح</text>
+  <path class="dash" d="M1160 400H1100"/><path class="dash" d="M1160 345H515V355"/>
+  <rect class="box amber" x="700" y="505" width="155" height="78" rx="10"/><text class="label" x="777" y="538">ابزار نرخ</text><text class="small" x="777" y="562">منبع مجاز</text>
+  <rect class="box amber" x="875" y="505" width="155" height="78" rx="10"/><text class="label" x="952" y="538">محاسبه</text><text class="small" x="952" y="562">قطعی</text>
+  <rect class="box amber" x="1050" y="505" width="155" height="78" rx="10"/><text class="label" x="1127" y="538">Divar MCP</text><text class="small" x="1127" y="562">فقط‌خواندنی</text>
+  <rect class="box amber" x="1225" y="505" width="155" height="78" rx="10"/><text class="label" x="1302" y="538">Gmail MCP</text><text class="small" x="1302" y="562">فقط پیش‌نویس</text>
+  <path class="line" d="M935 440V475H777V500"/><path class="line" d="M935 440V475H952V500"/><path class="line" d="M935 440V475H1127V500"/><path class="line" d="M935 440V475H1302V500"/>
+  <text class="small" x="777" y="620">نرخ یا نمونهٔ تأییدشده</text><text class="small" x="1127" y="620">قیمت پیشنهادی فروشنده</text><text class="small" x="1302" y="645">ساخته می‌شود؛ ارسال نمی‌شود</text>
+  <rect class="box" x="420" y="630" width="260" height="60" rx="10"/><text class="label" x="550" y="668">پاسخ با شواهد و محدودیت‌ها</text>
+  <path class="line" d="M205 440V660H415"/><path class="line" d="M515 440V625"/><path class="line" d="M775 420H690V660H685"/>
+  <rect class="panel" x="35" y="750" width="1430" height="315" rx="16"/>
+  <text class="heading" x="750" y="785">آماده‌سازی دانش</text>
+  <rect class="box green" x="1190" y="835" width="215" height="85" rx="10"/><text class="label" x="1297" y="868">ثبت منابع</text><text class="small" x="1297" y="893">و مجوزها</text>
+  <rect class="box green" x="930" y="835" width="215" height="85" rx="10"/><text class="label" x="1037" y="868">منابع مجاز</text><text class="small" x="1037" y="893">Estjt / TGJU</text>
+  <rect class="box green" x="650" y="835" width="235" height="85" rx="10"/><text class="label" x="767" y="868">دریافت و پردازش</text><text class="small" x="767" y="893">OCR در صورت نیاز</text>
+  <rect class="box green" x="365" y="835" width="240" height="85" rx="10"/><text class="label" x="485" y="868">قطعه‌بندی</text><text class="small" x="485" y="893">و فرادادهٔ قابل‌ردیابی</text>
+  <rect class="box green" x="80" y="835" width="240" height="85" rx="10"/><text class="label" x="200" y="868">Qdrant</text><text class="small" x="200" y="893">پایگاه دانش برداری</text>
+  <path class="line" d="M1190 877H1150"/><path class="line" d="M930 877H890"/><path class="line" d="M650 877H610"/><path class="line" d="M365 877H325"/>
+  <path class="line" d="M200 835V790H55V460H385"/><text class="small" x="210" y="810">شواهد و شناسهٔ منبع و قطعه</text>
+  <text class="small" x="750" y="1015">نرخ‌ها و آگهی‌ها در نمایهٔ دانش ذخیره نمی‌شوند؛ دسترسی به منابع تابع مجوز است.</text>
+</svg>
