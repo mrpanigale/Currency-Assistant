@@ -2,4 +2,5 @@
 project-defenision
 .idea
 .agent
+data
 __pycache__/
