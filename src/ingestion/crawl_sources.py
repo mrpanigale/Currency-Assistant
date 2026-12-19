@@ -25,6 +25,7 @@ SOURCE_REGISTER = PROJECT_ROOT / "reports/docs/SOURCE_REGISTER.csv"
 REQUEST_DELAY_SECONDS = 2
 REQUEST_TIMEOUT_SECONDS = 15
 IMAGE_DIRECTORY = PROJECT_ROOT / "data/raw/images"
+RESULT_DIRECTORY = PROJECT_ROOT / "data/raw/crawled"
 IMAGE_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
 ESTJT_ARCHIVE_URL = "https://www.estjt.ir/category/notices-and-circulars/"
@@ -43,6 +44,14 @@ def write_selection(path, records):
     with path.open("w", encoding="utf-8") as selection_file:
         for record in records:
             selection_file.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+# Save each successful crawl with its metadata and keep earlier results.
+def save_result(result):
+    RESULT_DIRECTORY.mkdir(parents=True, exist_ok=True)
+    result_path = RESULT_DIRECTORY / f"{result['source_id']}.jsonl"
+    with result_path.open("a", encoding="utf-8") as result_file:
+        result_file.write(json.dumps(result, ensure_ascii=False) + "\n")
 
 
 # Read the MIME type without parameters such as the character encoding.
@@ -354,7 +363,7 @@ def fetch_source(session, source):
     }
 
 
-# Crawl selected Estjt articles and print each successful result as JSON.
+# Crawl selected Estjt articles and save and print each successful result.
 def fetch_estjt_articles(session, source):
     failed = False
     articles = fetch_estjt_archive(session, source)
@@ -363,6 +372,7 @@ def fetch_estjt_articles(session, source):
         article_source = dict(source, url=article["url"])
         try:
             result = fetch_source(session, article_source)
+            save_result(result)
         except (requests.RequestException, ValueError, OSError) as error:
             print(f"{source['source_id']} {article['url']}: {error}", file=sys.stderr)
             failed = True
@@ -416,6 +426,7 @@ def main():
                 if source["source_id"] == "S001":
                     results = fetch_tgju_analyses(source, args.tgju_html)
                     for result in results:
+                        save_result(result)
                         print(json.dumps(result, ensure_ascii=False))
                     continue
                 if source["source_id"] == "S002":
@@ -423,6 +434,7 @@ def main():
                         failed = True
                     continue
                 result = fetch_source(session, source)
+                save_result(result)
             except (requests.RequestException, ValueError, OSError) as error:
                 print(f"{source['source_id']}: {error}", file=sys.stderr)
                 failed = True
