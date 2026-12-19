@@ -30,6 +30,7 @@ pyudev==0.24.4
 PyYAML==6.0.4
 QTermWidget==2.5.0
 requests==2.34.2
+selenium>=4,<5
 setuptools==84.2.1
 smbus==1.1
 soupsieve==4.1.5
