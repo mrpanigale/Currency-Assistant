@@ -134,9 +134,12 @@ def extract_tgju_analyses(html_content, source):
             "source_url": url,
             "canonical_url": url,
             "title": title,
+            "publisher": None,
+            "published_at": None,
             "retrieved_at": datetime.now(timezone.utc).isoformat(),
             "content_type": "text/html",
             "content_sha256": hashlib.sha256(str(card).encode("utf-8")).hexdigest(),
+            "content_hash_basis": "serialized_listing_card_utf8",
             "text": text,
             "images": [],
             "ocr_required": False,
@@ -312,6 +315,10 @@ def fetch_source(session, source):
     title = document.title.get_text(" ", strip=True) if document.title else None
     canonical = document.find("link", rel="canonical", href=True)
     canonical_url = urljoin(source["url"], canonical["href"]) if canonical else source["url"]
+    publisher_tag = document.find("meta", property="og:site_name", content=True)
+    published_tag = document.find("meta", property="article:published_time", content=True)
+    publisher = publisher_tag["content"].strip() if publisher_tag else None
+    published_at = published_tag["content"].strip() if published_tag else None
     # Use the source-specific content selector when the website is known.
     article = document.find("article")
     if urlparse(source["url"]).hostname == "www.estjt.ir":
@@ -354,9 +361,12 @@ def fetch_source(session, source):
         "source_url": source["url"],
         "canonical_url": canonical_url,
         "title": title,
+        "publisher": publisher or None,
+        "published_at": published_at or None,
         "retrieved_at": retrieved_at,
         "content_type": content_type,
         "content_sha256": hashlib.sha256(response.content).hexdigest(),
+        "content_hash_basis": "http_response_body_bytes",
         "text": text or None,
         "images": images,
         "ocr_required": bool(images),
