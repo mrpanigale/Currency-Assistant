@@ -33,6 +33,11 @@ ESTJT_SELECTION_FILE = PROJECT_ROOT / "data/raw/estjt-selected-urls.jsonl"
 MAX_ESTJT_ARTICLES = 20
 TGJU_SELECTION_FILE = PROJECT_ROOT / "data/raw/tgju-selected-urls.jsonl"
 TGJU_WAIT_SECONDS = 30
+APPROVED_SNAPSHOT_HASHES = {
+    "S001": "034746661558cf394a707e3c928fbf29ced5c70336729a87a4e56f73312a353b",
+    "S002": "c761842a64ec38ae617ca92c79f3c722dfc5a044743305e55e3b7e13195b7e58",
+    "S007": "388884a9c93bd8b2fe5b485d549792186fc6b5190c9522153d242864e1964f20",
+}
 
 
 #============================
@@ -57,6 +62,43 @@ def save_result(result):
 # Read the MIME type without parameters such as the character encoding.
 def response_content_type(response):
     return response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+
+
+def read_approved_snapshot(source, reason):
+    source_id = source["source_id"]
+    expected_hash = APPROVED_SNAPSHOT_HASHES.get(source_id)
+    if expected_hash is None:
+        raise ValueError(f"No approved snapshot is registered for {source_id}.")
+    path = RESULT_DIRECTORY / f"{source_id}.jsonl"
+    content = path.read_bytes()
+    actual_hash = hashlib.sha256(content).hexdigest()
+    if actual_hash != expected_hash:
+        raise ValueError(f"Approved snapshot for {source_id} has changed.")
+
+    records = []
+    for line in content.decode("utf-8").splitlines():
+        if not line.strip():
+            continue
+        record = json.loads(line)
+        if not isinstance(record, dict) or record.get("source_id") != source_id:
+            raise ValueError(f"Invalid snapshot record for {source_id}.")
+        for image in record.get("images", []):
+            image_path = (PROJECT_ROOT / image["path"]).resolve()
+            if not image_path.is_relative_to(IMAGE_DIRECTORY.resolve()):
+                raise ValueError("Snapshot image path is outside the image directory.")
+            if hashlib.sha256(image_path.read_bytes()).hexdigest() != image["sha256"]:
+                raise ValueError(f"Snapshot image has changed: {image['path']}.")
+        record["snapshot"] = {
+            "path": str(path.relative_to(PROJECT_ROOT)),
+            "sha256": actual_hash,
+            "approval": "user approved on 2026-12-20",
+            "reason": reason,
+            "used_at": datetime.now(timezone.utc).isoformat(),
+        }
+        records.append(record)
+    if not records:
+        raise ValueError(f"Approved snapshot for {source_id} is empty.")
+    return records
 
 
 #========================
@@ -400,12 +442,13 @@ def main():
     parser.add_argument("source_ids", nargs="*", help="Source IDs from the source register")
     parser.add_argument("--discover-estjt", type=Path, metavar="HTML_FILE", help="List article links from a saved Estjt archive page")
     parser.add_argument("--tgju-html", type=Path, metavar="HTML_FILE", help="Read a saved, fully loaded TGJU analyses page")
+    parser.add_argument("--snapshot-reason", help="Use approved saved results and record why live access failed")
     args = parser.parse_args()
 
     # Discovery mode lists links from a saved archive without crawling articles.
     if args.discover_estjt:
-        if args.source_ids:
-            parser.error("--discover-estjt cannot be combined with source IDs")
+        if args.source_ids or args.snapshot_reason:
+            parser.error("--discover-estjt cannot be combined with source IDs or --snapshot-reason")
         try:
             articles = discover_estjt_articles(args.discover_estjt.read_bytes())
         except (OSError, ValueError) as error:
@@ -418,12 +461,28 @@ def main():
         parser.error("provide source IDs or --discover-estjt HTML_FILE")
     if args.tgju_html and "S001" not in args.source_ids:
         parser.error("--tgju-html requires S001")
+    if args.snapshot_reason is not None and not args.snapshot_reason.strip():
+        parser.error("--snapshot-reason must not be empty")
+    if args.snapshot_reason and args.tgju_html:
+        parser.error("--snapshot-reason cannot be combined with --tgju-html")
 
     try:
         sources = read_sources(args.source_ids)
     except (OSError, KeyError, ValueError) as error:
         print(f"Source register error: {error}", file=sys.stderr)
         return 1
+
+    if args.snapshot_reason:
+        try:
+            records = []
+            for source in sources:
+                records.extend(read_approved_snapshot(source, args.snapshot_reason.strip()))
+        except (OSError, KeyError, ValueError) as error:
+            print(f"Snapshot error: {error}", file=sys.stderr)
+            return 1
+        for record in records:
+            print(json.dumps(record, ensure_ascii=False))
+        return 0
 
     # Crawl each source and return a failure status if any request fails.
     failed = False
