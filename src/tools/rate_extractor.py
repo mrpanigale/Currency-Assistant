@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 
 
 SOURCE_URL = "https://www.tgju.org/profile/ons"
-SELECTOR = 'span[data-col="info.last_trade.PDrCotVal"]'
+SELECTOR = 'h3[data-target="profile-tour-step-2"] span[data-col="info.last_trade.PDrCotVal"]'
 DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 ESTJT_URL = "https://www.estjt.ir/price/"
 ESTJT_LABELS = {"gold18": "طلای ۱۸ عیار", "ounce": "انس طلا"}
@@ -191,7 +191,7 @@ def extract_rate(html_content, retrieved_at, max_age_seconds=None):
         "raw_value": None,
         "matched_values": [],
     }
-    document = BeautifulSoup(html_content, "html.parser")
+    document = parse_document(html_content)
     matches = document.select(SELECTOR)
     result["matched_values"] = [match.get_text(" ", strip=True) for match in matches]
     if len(matches) > 1:
@@ -242,15 +242,16 @@ if __name__ == "__main__":
                 raise ValueError("timezone is required")
         except ValueError:
             parser.error("--retrieved-at must be ISO 8601 with a timezone")
-    if args.html and args.source == "tgju":
-        parser.error("--html is supported with --source estjt or tgju-dollar")
     try:
         if args.html and args.source == "estjt":
             results = extract_estjt_rates(args.html.read_bytes(), args.retrieved_at, args.max_age_seconds)
             for result in results.values():
                 result["access_route"] = "saved_html"
-        elif args.html:
+        elif args.html and args.source == "tgju-dollar":
             results = extract_dollar_rate(args.html.read_bytes(), args.retrieved_at, args.max_age_seconds)
+            results["access_route"] = "saved_html"
+        elif args.html:
+            results = extract_rate(args.html.read_bytes(), args.retrieved_at, args.max_age_seconds)
             results["access_route"] = "saved_html"
         elif args.source == "estjt":
             results = get_estjt_rates(args.max_age_seconds)
