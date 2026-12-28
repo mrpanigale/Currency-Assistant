@@ -17,6 +17,7 @@ cuda-toolkit==13.2.2
 dbus-python==1.5.1
 debugpy==1.8.23
 executing==2.3.0
+einops>=0.7,<1
 filelock==4.7.0
 fsspec==2026.9.0
 grpcio==1.86.1
