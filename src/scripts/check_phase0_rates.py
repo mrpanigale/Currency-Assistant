@@ -9,7 +9,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from src.tools.rate_extractor import extract_dollar_rate, extract_estjt_rates, extract_rate
 
 
-REPORT = PROJECT_ROOT / "reports/phase-0-rate-extraction.csv"
+REPORT = PROJECT_ROOT / "reports/docs/phase-0-rate-extraction.csv"
 RETRIEVED_AT = "2020-01-01T00:00:00+00:00"
 TGJU_VALUE = '<span data-col="info.last_trade.PDrCotVal">{}</span>'
 DOLLAR_PAGE = '<link rel="canonical" href="https://www.tgju.org/profile/price_dollar_rl"><h3 data-target="profile-tour-step-2">{}</h3><h3 data-target="profile-tour-step-3"><span class="value">ریال</span></h3>'

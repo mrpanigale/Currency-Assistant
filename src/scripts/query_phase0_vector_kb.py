@@ -23,7 +23,7 @@ def main() -> None:
         results = retrieve(question, embedder, store, os.environ.get("QDRANT_COLLECTION", "phase0_vector_kb"))
     finally:
         store.close()
-    report_path = project_root / "reports/phase-0-vector-retrieval.csv"
+    report_path = project_root / "reports/docs/phase-0-vector-retrieval.csv"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     with report_path.open("a", encoding="utf-8", newline="") as report_file:
         writer = csv.writer(report_file)
