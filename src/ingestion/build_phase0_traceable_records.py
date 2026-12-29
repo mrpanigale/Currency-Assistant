@@ -7,11 +7,19 @@ knowledge base and it does not perform OCR.
 import hashlib
 import json
 from pathlib import Path
+import xml.etree.ElementTree as ET
+from zipfile import ZipFile
+
+from src.ingestion.clean_phase0_analyses import clean_text
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 INPUT_DIR = PROJECT_ROOT / "data/raw/crawled"
-OUTPUT_PATH = PROJECT_ROOT / "data/processed/phase0-traceable-records.jsonl"
+COMBINED_OUTPUT_PATH = PROJECT_ROOT / "data/processed/phase0-traceable-records.jsonl"
+LOCAL_SOURCES = (
+    ("S008", "gold.odt", "https://salehimachines.com/fa/blog/6", "مقاله درباره طلا", "شرکت صالحی ماشین ایرانیان"),
+    ("S009", "gold2.odt", "https://zeralton.com/is-it-worth-buying-second-hand-gold/", "خرید طلای دست دوم", "طلافروشی آنلاین طلای زرالتون"),
+)
 
 
 def stable_record_id(record, line_number):
@@ -78,15 +86,43 @@ def read_records():
                 yield normalize_record(record, line_number, input_path.name)
 
 
+def read_local_documents():
+    namespace = {"text": "urn:oasis:names:tc:opendocument:xmlns:text:1.0"}
+    for source_id, filename, source_url, title, publisher in LOCAL_SOURCES:
+        path = PROJECT_ROOT / "data/raw/pdf" / filename
+        if not path.is_file():
+            raise FileNotFoundError(f"Local source missing: {path}")
+        file_bytes = path.read_bytes()
+        with ZipFile(path) as document:
+            root = ET.fromstring(document.read("content.xml"))
+        paragraphs = root.findall(".//text:p", namespace)
+        headings = root.findall(".//text:h", namespace)
+        text_elements = set(paragraphs + headings)
+        text = clean_text("\n".join("".join(element.itertext()) for element in root.iter() if element in text_elements))
+        if not text:
+            raise ValueError(f"No text found in {path}")
+        raw_record = {
+            "source_id": source_id,
+            "source_url": source_url,
+            "canonical_url": source_url,
+            "title": title,
+            "publisher": publisher,
+            "content_type": "application/vnd.oasis.opendocument.text",
+            "retrieved_at": None,
+            "content_sha256": hashlib.sha256(file_bytes).hexdigest(),
+            "content_hash_basis": "local_odt_file_bytes",
+            "text": text,
+        }
+        record = normalize_record(raw_record, 1, str(path.relative_to(PROJECT_ROOT)))
+        record["permission_status"] = "unknown"
+        record["knowledge_base_status"] = "pending_permission_review"
+        yield record
+
+
 def main():
     records = list(read_records())
     if not records:
         raise ValueError("No crawl records found in data/raw/crawled.")
-
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with OUTPUT_PATH.open("w", encoding="utf-8") as output_file:
-        for record in records:
-            output_file.write(json.dumps(record, ensure_ascii=False) + "\n")
 
     available = sum(record["text_status"] == "available" for record in records)
     missing = len(records) - available
@@ -94,7 +130,12 @@ def main():
         f"Wrote {len(records)} traceable records "
         f"({available} with text, {missing} requiring OCR or extraction)."
     )
-    print(OUTPUT_PATH.relative_to(PROJECT_ROOT))
+    combined_records = records + list(read_local_documents())
+    COMBINED_OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with COMBINED_OUTPUT_PATH.open("w", encoding="utf-8") as output_file:
+        for record in combined_records:
+            output_file.write(json.dumps(record, ensure_ascii=False) + "\n")
+    print(f"Wrote {len(combined_records)} records: {COMBINED_OUTPUT_PATH.relative_to(PROJECT_ROOT)}")
 
 
 if __name__ == "__main__":
