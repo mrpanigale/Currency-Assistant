@@ -14,12 +14,14 @@ def load_records(input_path: Path) -> list[dict]:
                 continue
             record = json.loads(line)
             text = record.get("text")
-            if not isinstance(text, str) or not text.strip():
+            if (record.get("knowledge_base_status") != "approved"
+                    or record.get("ocr_required") is not False
+                    or not isinstance(text, str) or not text.strip()):
                 continue
             record["line_number"] = line_number
             records.append(record)
     if not records:
-        raise ValueError(f"No usable text records found in {input_path}")
+        raise ValueError(f"No approved, OCR-complete text records found in {input_path}")
     return records
 
 
