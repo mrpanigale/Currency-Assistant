@@ -34,8 +34,8 @@ def load_document(record_id):
     raise ValueError(f"Document not found: {record_id}")
 
 
-def read_image(document, image_index):
-    if document.get("source_id") not in approved_sources(REGISTER_PATH):
+def read_image(document, image_index, register_path=REGISTER_PATH):
+    if document.get("source_id") not in approved_sources(register_path):
         raise ValueError("Source is not currently approved for ingestion.")
     images = document.get("images") or []
     if image_index < 1 or image_index > len(images):
@@ -86,14 +86,8 @@ def extract_text(image, image_bytes):
     return text.strip()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("record_id", help="Record ID from the prepared documents")
-    parser.add_argument("--image-index", type=int, default=1, help="Image position, starting at 1")
-    args = parser.parse_args()
-
-    document = load_document(args.record_id)
-    image, image_bytes = read_image(document, args.image_index)
+def save_ocr(document, image_index, register_path=REGISTER_PATH):
+    image, image_bytes = read_image(document, image_index, register_path)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     output_path = OUTPUT_DIR / f"{image['sha256']}.json"
     if output_path.exists():
@@ -104,7 +98,7 @@ def main():
         "source_id": document["source_id"],
         "source_uri": document.get("source_uri"),
         "source_title": document.get("source_title"),
-        "image_index": args.image_index,
+        "image_index": image_index,
         "image_path": image["path"],
         "image_sha256": image["sha256"],
         "ocr_method": "vision_language_model",
@@ -119,6 +113,15 @@ def main():
         json.dump(result, output_file, ensure_ascii=False, indent=2)
         output_file.write("\n")
     print(f"OCR saved for visual review: {output_path.relative_to(PROJECT_ROOT)}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("record_id", help="Record ID from the prepared documents")
+    parser.add_argument("--image-index", type=int, default=1, help="Image position, starting at 1")
+    args = parser.parse_args()
+    document = load_document(args.record_id)
+    save_ocr(document, args.image_index)
 
 
 if __name__ == "__main__":
